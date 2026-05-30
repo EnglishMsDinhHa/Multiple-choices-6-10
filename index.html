@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Exam Booster 9 - Ôn Thi Vào Lớp 10</title>
+  
+  <!-- Google Fonts: Baloo 2 cho tiêu đề, Nunito cho nội dung -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM Production UMD -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Compiler để biên dịch JSX trực tiếp trên trình duyệt -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Canvas Confetti cho hiệu ứng ăn mừng chiến thắng -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Cấu hình màu sắc chủ đạo theo yêu cầu và thiết lập Font chữ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandDark: '#0F172A',
+            brandGold: '#F59E0B',
+            brandPink: '#EC4899',
+            brandSuccess: '#22C55E',
+            brandError: '#EF4444',
+          },
+          fontFamily: {
+            baloo: ['"Baloo 2"', 'cursive', 'sans-serif'],
+            nunito: ['"Nunito"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Animation lắc lư khi chọn sai đáp án */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Animation phóng to nhẹ khi chọn đúng */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: pop 0.3s ease-in-out;
+    }
+
+    /* Tùy chỉnh thanh cuộn cho đẹp mắt */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Đảm bảo Font Tiêu đề được áp dụng chính xác */
+    .font-title {
+      font-family: 'Baloo 2', cursive, sans-serif;
+    }
+    .font-body {
+      font-family: 'Nunito', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#0F172A] text-slate-100 font-body min-h-screen selection:bg-pink-500 selection:text-white">
+
+  <!-- Vùng chứa React App -->
+  <div id="root"></div>
+
+  <!-- Script React hoàn chỉnh -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Định nghĩa 60 câu hỏi ôn tập chất lượng cao
+    const initialQuestions = [
+      {
+        id: 1,
+        level: "Cơ bản",
+        topic: "Cuộc sống đô thị",
+        question: "The family now runs a craft _______ to share the skills of traditional mask making.",
+        options: ["company", "workshop", "skill", "charity"],
+        correctAnswer: "workshop",
+        explanation: "Cụm danh từ 'craft workshop' có nghĩa là xưởng làm đồ thủ công mỹ nghệ hoặc nơi thực hành nghề thủ công truyền thống."
+      },
+      {
+        id: 2,
+        level: "Cơ bản",
+        topic: "Cụm động từ",
+        question: "Can you _______ the definition of that word in the dictionary?",
+        options: ["look over", "look at", "look up", "look through"],
+        correctAnswer: "look up",
+        explanation: "Cụm động từ 'look up' mang nghĩa là tra cứu thông tin (trong từ điển, sách vở, cơ sở dữ liệu)."
+      },
+      {
+        id: 3,
+        level: "Cơ bản",
+        topic: "Cuộc sống đô thị",
+        question: "The _______ collects and disposes of trash, keeping the neighborhood clean and sanitary.",
+        options: ["garbage collector", "police officer", "delivery person", "firefighter"],
+        correctAnswer: "garbage collector",
+        explanation: "'Garbage collector' là người thu gom rác thải, giúp giữ gìn khu phố sạch sẽ và hợp vệ sinh."
+      },
+      {
+        id: 4,
+        level: "Cơ bản",
+        topic: "Cuộc sống đô thị",
+        question: "The _______ is a convenient mode of transportation that allows commuters to travel quickly and efficiently above the city streets.",
+        options: ["underpass", "railway", "underground", "sky train"],
+        correctAnswer: "sky train",
+        explanation: "'Sky train' (tàu điện trên cao) di chuyển phía bên trên đường phố giúp hành khách đi lại nhanh chóng và tránh kẹt xe."
+      },
+      {
+        id: 5,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "If you have some problems with your study, the school _______ will listen and give you some advice.",
+        options: ["doctor", "teacher", "counsellor", "trainer"],
+        correctAnswer: "counsellor",
+        explanation: "'School counsellor' nghĩa là người tư vấn tâm lý học đường, hỗ trợ học sinh giải quyết các vướng mắc học tập và cuộc sống."
+      },
+      {
+        id: 6,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "The man _______ house is located on the hill is very friendly.",
+        options: ["which", "when", "whose", "who"],
+        correctAnswer: "whose",
+        explanation: "Sử dụng đại từ quan hệ sở hữu 'whose' đứng trước danh từ 'house' để thay thế cho thuộc tính sở hữu của người đàn ông (The man's house)."
+      },
+      {
+        id: 7,
+        level: "Nâng cao",
+        topic: "Từ vựng",
+        question: "Some students prefer to learn information _______, memorizing it word for word without fully understanding the concepts.",
+        options: ["by heart", "by rote", "by memory", "by chance"],
+        correctAnswer: "by rote",
+        explanation: "Cụm từ 'learn by rote' mang nghĩa tiêu cực là 'học vẹt' (học thuộc lòng từng từ một mà không hiểu bản chất, ý nghĩa thực sự)."
+      },
+      {
+        id: 8,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "The hopes and dreams of young people now are different from those of previous _______.",
+        options: ["generations", "years", "families", "periods"],
+        correctAnswer: "generations",
+        explanation: "'Generations' mang nghĩa là các thế hệ. Hopes and dreams of previous generations: ước mơ của các thế hệ đi trước."
+      },
+      {
+        id: 9,
+        level: "Cơ bản",
+        topic: "Du lịch",
+        question: "_______ tourism is about exploring local cuisines and trying delicious dishes.",
+        options: ["Food", "Shopping", "Sports", "Medical"],
+        correctAnswer: "Food",
+        explanation: "'Food tourism' nghĩa là du lịch ẩm thực, hành trình khám phá nét văn hóa ẩm thực độc đáo và thử các món ngon địa phương."
+      },
+      {
+        id: 10,
+        level: "Nâng cao",
+        topic: "Cụm động từ",
+        question: "Unfortunately, I've _______ a cold, so I won't be able to attend the party tonight.",
+        options: ["let down with", "cut down on", "come down with", "run out of"],
+        correctAnswer: "come down with",
+        explanation: "Cụm động từ 'come down with' có nghĩa là bị mắc, bị đổ một căn bệnh thông thường nào đó (như cảm lạnh, cúm)."
+      },
+      {
+        id: 11,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "While the town _______ a new library, residents eagerly awaited its opening.",
+        options: ["is building", "are building", "was building", "were building"],
+        correctAnswer: "was building",
+        explanation: "Thì Quá khứ tiếp diễn diễn tả một hành động đang xảy ra tại một thời điểm trong quá khứ. 'The town' là chủ ngữ số ít nên dùng 'was building'."
+      },
+      {
+        id: 12,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "Minh asked me if I _______ Mount Fanxipan.",
+        options: ["knew", "know", "would know", "will know"],
+        correctAnswer: "knew",
+        explanation: "Trong câu tường thuật gián tiếp dạng câu hỏi Yes/No, ta phải lùi thì của động từ chính từ Hiện tại đơn 'know' về Quá khứ đơn 'knew'."
+      },
+      {
+        id: 13,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "In my opinion, you must find a really qualified carpenter for a job like this, ________ seems to require a large amount of talent.",
+        options: ["that", "which", "who", "where"],
+        correctAnswer: "which",
+        explanation: "Sử dụng đại từ quan hệ 'which' sau dấu phẩy để bổ nghĩa cho cả mệnh đề đứng trước (hoặc danh từ 'a job like this'). Không được dùng 'that' sau dấu phẩy."
+      },
+      {
+        id: 14,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "I can’t do my project because I don’t have a laptop. I wish I ____________ it.",
+        options: ["have", "will have", "had", "would have"],
+        correctAnswer: "had",
+        explanation: "Câu ước cho điều không thể xảy ra ở hiện tại (trái với thực tế hiện tại là không có laptop) dùng thì Quá khứ đơn: 'I wish I had it'."
+      },
+      {
+        id: 15,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "The more she practises, ______she becomes.",
+        options: ["the more confident", "more confidently", "most confidently", "the most confident"],
+        correctAnswer: "the more confident",
+        explanation: "Cấu trúc so sánh kép (Double Comparative): The + so sánh hơn + S + V, the + so sánh hơn + S + V. Do đó chọn 'the more confident'."
+      },
+      {
+        id: 16,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "We picked up some _______ materials on holiday tours to Europe.",
+        options: ["promotion", "promote", "promotionally", "promotional"],
+        correctAnswer: "promotional",
+        explanation: "Trước danh từ 'materials' ta cần dùng một tính từ để bổ nghĩa. 'Promotional' (thuộc quảng bá, quảng cáo) ghép thành 'promotional materials' (ấn phẩm quảng cáo)."
+      },
+      {
+        id: 17,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "Our team leader suggested that we __________ a show to raise money for poor people in the village.",
+        options: ["to organize", "organizing", "organize", "organized"],
+        correctAnswer: "organize",
+        explanation: "Cấu trúc giả định với động từ 'suggest': S1 + suggest + that + S2 + V_bare (động từ nguyên mẫu không chia)."
+      },
+      {
+        id: 18,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "I decided to go shopping ______.",
+        options: ["if I had enough money.", "although the mall was very crowded.", "unless it started raining.", "because my old clothes were worn out."],
+        correctAnswer: "because my old clothes were worn out.",
+        explanation: "Mệnh đề chỉ nguyên nhân 'because my old clothes were worn out' (vì quần áo cũ rách hết rồi) phù hợp nhất về mặt ngữ nghĩa cho việc đi mua sắm."
+      },
+      {
+        id: 19,
+        level: "Nâng cao",
+        topic: "Cụm động từ",
+        question: "Maria and her sister are always quarreling. They’ve never __________each other.",
+        options: ["got along with", "went along with", "went down with", "came up with"],
+        correctAnswer: "got along with",
+        explanation: "Cụm động từ 'get along with someone' có nghĩa là hòa thuận, có mối quan hệ tốt đẹp với ai đó. Ở đây chia Hiện tại hoàn thành dạng phân từ hai là 'got along with'."
+      },
+      {
+        id: 20,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "You _______ study harder if you want to pass the examination.",
+        options: ["can", "must", "will", "may"],
+        correctAnswer: "must",
+        explanation: "Động từ khuyết thiếu 'must' (phải) diễn tả một nghĩa vụ, bổn phận hoặc sự cần thiết cực kỳ quan trọng để đạt được mục tiêu đỗ kỳ thi."
+      },
+      {
+        id: 21,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "When I turned up, the town hall was already _______ of teenagers.",
+        options: ["full", "packed", "crowded", "jammed"],
+        correctAnswer: "full",
+        explanation: "Giới từ đi sau khoảng trống là 'of'. Ta chọn tính từ 'full' vì chỉ có 'full' đi với 'of' (đầy ắp). Các từ còn lại thường đi kèm với 'with' (packed with, crowded with, jammed with)."
+      },
+      {
+        id: 22,
+        level: "Cơ bản",
+        topic: "Cuộc sống đô thị",
+        question: "_____ like playgrounds, swimming pools, and sports facilities provide recreational opportunities for people of all ages to enjoy and stay active.",
+        options: ["Public facilities", "Public places", "Public amenities", "Popular amenities"],
+        correctAnswer: "Public amenities",
+        explanation: "'Public amenities' mang nghĩa là những tiện ích công cộng (như công viên, bể bơi, sân thể thao) giúp nâng cao chất lượng cuộc sống người dân."
+      },
+      {
+        id: 23,
+        level: "Nâng cao",
+        topic: "Từ vựng",
+        question: "To succeed in life, it is important to __________ your strengths and work on improving your weaknesses.",
+        options: ["keep track of", "put up with", "pay attention to", "take advantage of"],
+        correctAnswer: "take advantage of",
+        explanation: "Cụm từ 'take advantage of' nghĩa là tận dụng tốt, khai thác triệt để những lợi thế, thế mạnh của bản thân."
+      },
+      {
+        id: 24,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "Despite all the difficulties, they remain ______ about the success of their plan.",
+        options: ["optimistic", "worried", "unsure", "anxious"],
+        correctAnswer: "optimistic",
+        explanation: "Giới từ 'Despite' (mặc cho/bất chấp khó khăn) dẫn dắt một mệnh đề nhượng bộ mang nghĩa tương phản. Họ vẫn 'optimistic' (lạc quan) về thành quả sắp tới."
+      },
+      {
+        id: 25,
+        level: "Cơ bản",
+        topic: "Cụm động từ",
+        question: "They ran __________ of bread when I went to the local bakery yesterday.",
+        options: ["out", "down", "around", "back"],
+        correctAnswer: "out",
+        explanation: "Cấu trúc 'run out of something' có nghĩa là hết sạch, cạn kiệt thứ gì đó (hôm qua tiệm bánh đã bán hết sạch bánh mì)."
+      },
+      {
+        id: 26,
+        level: "Cơ bản",
+        topic: "Cuộc sống đô thị",
+        question: "The city is now a big__________ site with many half-finished building.",
+        options: ["waste", "tourist", "storage", "construction"],
+        correctAnswer: "construction",
+        explanation: "'Construction site' là cụm danh từ mang nghĩa: công trường xây dựng nơi có các tòa nhà đang thi công dang dở."
+      },
+      {
+        id: 27,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "If you train harder in three months, you ________ run a marathon.",
+        options: ["must", "might not", "can", "should not"],
+        correctAnswer: "can",
+        explanation: "Câu điều kiện loại 1 diễn tả khả năng có thể thực hiện được ở hiện tại/tương lai nếu đạt được điều kiện rèn luyện: dùng động từ 'can'."
+      },
+      {
+        id: 28,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "I wish my mum_________ me eat vegetables.",
+        options: ["doesn’t make", "didn’t make", "is isn’t making", "wasn’t making"],
+        correctAnswer: "didn’t make",
+        explanation: "Ước muốn ở hiện tại trái với sự thật (hiện thực là mẹ bắt ăn rau) dùng cấu trúc: S + wish + S + V(quá khứ đơn) -> 'didn't make'."
+      },
+      {
+        id: 29,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "Do you mind______ me to the History Museum, Dad ?",
+        options: ["take", "to take", "taking", "took"],
+        correctAnswer: "taking",
+        explanation: "Cấu trúc đề nghị lịch sự: 'Do you mind + V-ing?' (Bố có phiền chở con tới bảo tàng Lịch sử không ạ?)."
+      },
+      {
+        id: 30,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "Do you________ watching Taylor Swift performing live ?",
+        options: ["want", "decide", "agree", "fancy"],
+        correctAnswer: "fancy",
+        explanation: "Động từ 'fancy' có nghĩa là yêu thích/muốn điều gì đó và nó đi trực tiếp với một động từ thêm -ing (watching). Các đáp án khác đều đi với 'to V'."
+      },
+      {
+        id: 31,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "Big Ben, _________ is the most photographed place in London, is a cultural landmark.",
+        options: ["Which", "Who", "Whose", "It"],
+        correctAnswer: "Which",
+        explanation: "Dùng đại từ quan hệ 'which' thay cho danh từ chỉ vật không người 'Big Ben' trong mệnh đề quan hệ không xác định (có dấu phẩy)."
+      },
+      {
+        id: 32,
+        level: "Nâng cao",
+        topic: "Môi trường",
+        question: "_______ animals can cause ecological imbalance in Earth’s ecology.",
+        options: ["Chasing", "Preserving", "Hunting", "Grazing"],
+        correctAnswer: "Hunting",
+        explanation: "Việc săn bắn động vật bừa bãi ('Hunting animals') có thể dẫn đến sự mất cân bằng sinh thái nghiêm trọng của Trái Đất."
+      },
+      {
+        id: 33,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "Mary asked me _______ my mom worked from home those days.",
+        options: ["where", "when", "whether", "what"],
+        correctAnswer: "whether",
+        explanation: "Trong câu gián tiếp gián thuật dạng câu hỏi nghi vấn Yes/No, ta dùng 'whether' hoặc 'if' để diễn tả ý nghĩa 'liệu có... hay không'."
+      },
+      {
+        id: 34,
+        level: "Cơ bản",
+        topic: "Du lịch",
+        question: "The view of the valley was so_______. I took a lot of photos then.",
+        options: ["amazing", "helpless", "tiring", "boring"],
+        correctAnswer: "amazing",
+        explanation: "Tính từ mang ý nghĩa tích cực 'amazing' (tuyệt mỹ, kinh ngạc) là nguyên nhân rất hợp lý để chủ thể quyết định chụp nhiều ảnh."
+      },
+      {
+        id: 35,
+        level: "Nâng cao",
+        topic: "Từ vựng",
+        question: "Virtual Reality aims to give us artificial worlds to_______ outside normal space and time.",
+        options: ["possess", "explore", "support", "save"],
+        correctAnswer: "explore",
+        explanation: "'Virtual Reality' (Thực tế ảo) đem lại những thế giới nhân tạo tuyệt đẹp để con người khám phá ('explore')."
+      },
+      {
+        id: 36,
+        level: "Nâng cao",
+        topic: "Môi trường",
+        question: "One way to ________ people’s awareness of the need to protect our Earth is to follow the 3Rs.",
+        options: ["rise", "preserve", "protect", "raise"],
+        correctAnswer: "raise",
+        explanation: "Cụm từ cố định 'raise people’s awareness' mang nghĩa: nâng cao ý thức, nhận thức của cộng đồng người dân."
+      },
+      {
+        id: 37,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "The city council agreed _________ the architect's proposed design for a new parking garage.",
+        options: ["to accept", "accept", "accepting", "being accepted"],
+        correctAnswer: "to accept",
+        explanation: "Cấu trúc ngữ pháp với động từ 'agree': 'agree + to-V' (đồng ý chấp thuận hay thực hiện một việc gì đó)."
+      },
+      {
+        id: 38,
+        level: "Cơ bản",
+        topic: "Du lịch",
+        question: "The trip left me with very impressive and _________ memories.",
+        options: ["forgettable", "forget", "unforgettable", "forgot"],
+        correctAnswer: "unforgettable",
+        explanation: "Dùng tính từ mang ý nghĩa tích cực cực kỳ sâu sắc 'unforgettable' (không bao giờ quên) đi song hành và tương thích ngữ nghĩa với 'impressive'."
+      },
+      {
+        id: 39,
+        level: "Nâng cao",
+        topic: "Môi trường",
+        question: "The city government aims to _________ environmental initiatives.",
+        options: ["get around", "hand down", "carry out", "give up"],
+        correctAnswer: "carry out",
+        explanation: "Cụm động từ 'carry out' có nghĩa là triển khai, thực hiện, tiến hành (các sáng kiến, chiến dịch bảo vệ môi trường)."
+      },
+      {
+        id: 40,
+        level: "Nâng cao",
+        topic: "Từ vựng",
+        question: "Vietnamese culture is _________, with strong emphasis on respect for elders and family values.",
+        options: ["family-oriented", "important", "independent", "rich"],
+        correctAnswer: "family-oriented",
+        explanation: "Tính từ 'family-oriented' có nghĩa là hướng về gia đình, coi trọng các mối quan hệ huyết thống và sự hiếu kính đối với bề trên."
+      },
+      {
+        id: 41,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "Many households now have several _________ such as TVs, refrigerators, and washing machines.",
+        options: ["communication tools", "electronic devices", "entertainment gadgets", "traditional instruments"],
+        correctAnswer: "electronic devices",
+        explanation: "TV, tủ lạnh, máy giặt là những thiết bị công nghệ điện tử/gia dụng lớn, được xếp vào nhóm 'electronic devices'."
+      },
+      {
+        id: 42,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "If you want to enhance your well-being, you_________ stay up too late.",
+        options: ["needn't", "may not", "might not", "shouldn't"],
+        correctAnswer: "shouldn't",
+        explanation: "Khuyên nhủ ai đó không nên làm việc gây hại cho sức khỏe: dùng động từ khuyết thiếu 'shouldn't' (bạn không nên thức quá khuya)."
+      },
+      {
+        id: 43,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "I wish people in the world _________ conflicts and lived in peace.",
+        options: ["don’t have", "doesn't have", "didn’t have", "won’t have"],
+        correctAnswer: "didn’t have",
+        explanation: "Câu ước ở hiện tại diễn đạt mong muốn trái với thực tế đầy bất ổn ở hiện tại: 'I wish + S + V_quá_khứ_đơn'."
+      },
+      {
+        id: 44,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "We_________ in the park when it suddenly started raining.",
+        options: ["were walking", "are walking", "walk", "will walk"],
+        correctAnswer: "were walking",
+        explanation: "Hành động đang xảy ra trong quá khứ ('were walking' - đi dạo bộ) thì một hành động bất ngờ khác chen ngang vào ('started' - trời mưa): dùng Quá khứ tiếp diễn."
+      },
+      {
+        id: 45,
+        level: "Nâng cao",
+        topic: "Từ vựng",
+        question: "I was so nervous during the presentation, my mind _________ and I couldn’t remember what to say next.",
+        options: ["became exhausted", "went blank", "went empty", "lacked confidence"],
+        correctAnswer: "went blank",
+        explanation: "Cụm từ thành ngữ cố định 'one's mind goes blank' diễn tả tình trạng đầu óc bỗng nhiên trống rỗng hoàn toàn, không thể suy nghĩ hay nhớ được gì."
+      },
+      {
+        id: 46,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "Tom asked his friend if she _________ to visit an ancient town in Vietnam the next summer vacation.",
+        options: ["would go", "is going", "had gone", "was going"],
+        correctAnswer: "would go",
+        explanation: "Câu gián tiếp có từ chỉ thời gian trong tương lai 'the next summer vacation' (gốc là next summer). Động từ khuyết thiếu cần được lùi từ 'will go' thành 'would go'."
+      },
+      {
+        id: 47,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "Christine_________ at that company since she graduated from university.",
+        options: ["has worked", "was working", "worked", "is working"],
+        correctAnswer: "has worked",
+        explanation: "Trong câu có mốc thời gian bắt đầu bằng từ 'since + mệnh đề quá khứ đơn', mệnh đề chính phải được chia ở thì Hiện tại hoàn thành."
+      },
+      {
+        id: 48,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "The better the weather is, _________.",
+        options: ["the beaches get the more crowded", "the beaches get the most crowded", "the most crowded the beaches get", "the more crowded the beaches get"],
+        correctAnswer: "the more crowded the beaches get",
+        explanation: "Cấu trúc so sánh kép chuẩn: The + so sánh hơn + S + V, the + so sánh hơn + S + V. Vì thế 'the more crowded the beaches get' là đáp án đúng nhất."
+      },
+      {
+        id: 49,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "He is crazy ________ exploring famous natural wonders of the world.",
+        options: ["with", "in", "about", "at"],
+        correctAnswer: "about",
+        explanation: "Cấu trúc đi với giới từ cố định: 'be crazy about something/doing something' (say mê, cực kỳ phát cuồng vì cái gì)."
+      },
+      {
+        id: 50,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "The community center offers workshops to teach young people the art of various ___________, such as embroidery and pottery.",
+        options: ["artisans", "specialities", "handicrafts", "objects"],
+        correctAnswer: "handicrafts",
+        explanation: "Những hoạt động nghệ thuật thủ công như thêu thùa (embroidery) và làm gốm (pottery) thuộc nhóm các nghề/đồ thủ công: 'handicrafts'."
+      },
+      {
+        id: 51,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "The worker asked the manager if he _____________ the promotion the following month.",
+        options: ["have received", "had received", "would receive", "will receive"],
+        correctAnswer: "would receive",
+        explanation: "Tương tự câu gián tiếp tương lai (the following month), động từ gốc 'will receive' phải lùi một thì thành 'would receive'."
+      },
+      {
+        id: 52,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "The traffic is so heavy. I wish there _____________ fewer cars.",
+        options: ["are", "were", "will be", "have been"],
+        correctAnswer: "were",
+        explanation: "Mong ước trái với thực tế hiện tại (thực tế có quá nhiều xe): dùng động từ tobe giả định 'were' cho tất cả các ngôi chủ ngữ."
+      },
+      {
+        id: 53,
+        level: "Cơ bản",
+        topic: "Du lịch",
+        question: "Tourism offers the chance to admire the natural ___________ of diverse landscapes.",
+        options: ["beautify", "beautifully", "beautiful", "beauty"],
+        correctAnswer: "beauty",
+        explanation: "Đứng sau tính từ 'natural' là một danh từ để tạo thành cụm danh từ đầy đủ ý nghĩa: 'natural beauty' (vẻ đẹp thiên nhiên kì vĩ)."
+      },
+      {
+        id: 54,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "Walters ________ no major book since he settled in Uganda.",
+        options: ["has published", "publishes", "published", "have published"],
+        correctAnswer: "has published",
+        explanation: "Tương tự quy tắc cấu trúc 'since + quá khứ đơn' (since he settled), mệnh đề chính dùng Hiện tại hoàn thành. Walters là ngôi thứ 3 số ít nên dùng 'has published'."
+      },
+      {
+        id: 55,
+        level: "Cơ bản",
+        topic: "Cụm động từ",
+        question: "Old people are often ______ by their children when they get older.",
+        options: ["looked after", "carried out", "put on", "taken off"],
+        correctAnswer: "looked after",
+        explanation: "Cụm động từ 'look after' có nghĩa là chăm sóc ai đó. Ở đây chia dạng câu bị động: 'được chăm sóc bởi con cái họ'."
+      },
+      {
+        id: 56,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "As soon as I ______________ reading this novel, I will hang out with you.",
+        options: ["finished", "finish", "have finished", "will finish"],
+        correctAnswer: "finish",
+        explanation: "Trong mệnh đề trạng ngữ chỉ thời gian bắt đầu bằng liên từ 'As soon as', ta dùng thì Hiện tại đơn để nói về hành động sẽ hoàn thành trong tương lai."
+      },
+      {
+        id: 57,
+        level: "Cơ bản",
+        topic: "Từ vựng",
+        question: "As a(n) _____, you will do so much more than stopping fires from burning.",
+        options: ["police officer", "electrician", "firefighter", "artisans"],
+        correctAnswer: "firefighter",
+        explanation: "'firefighter' mang nghĩa là một lính cứu hỏa, công việc của họ không chỉ có dập tắt các đám cháy mà còn nhiều nhiệm vụ cứu hộ dũng cảm khác."
+      },
+      {
+        id: 58,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "He decided ______ his lifestyle to improve his health.",
+        options: ["changing", "to change", "Change", "to changing"],
+        correctAnswer: "to change",
+        explanation: "Cấu trúc ngữ pháp đối với động từ quyết định: 'decide + to-V' (quyết định thực hiện một hành động nào đó)."
+      },
+      {
+        id: 59,
+        level: "Cơ bản",
+        topic: "Ngữ pháp",
+        question: "If you want to enhance your well-being, you ______ stay up too late.",
+        options: ["shouldn't", "may not", "might not", "needn't"],
+        correctAnswer: "shouldn't",
+        explanation: "Tương tự, câu đưa ra lời khuyên thiết thực bảo vệ cơ thể: 'shouldn't' (bạn không nên thức quá khuya)."
+      },
+      {
+        id: 60,
+        level: "Nâng cao",
+        topic: "Ngữ pháp",
+        question: "The harder you learn today, ______knowledge you need in the future.",
+        options: ["the more", "the less", "the most", "more"],
+        correctAnswer: "the more",
+        explanation: "Cấu trúc so sánh kép (Double comparative): 'The comparative ..., the comparative ...'. Vì 'knowledge' là danh từ không đếm được nên ta dùng cấu trúc 'the more'."
+      }
+    ];
+
+    // Hàm xáo trộn mảng ngẫu nhiên (Fisher-Yates)
+    const shuffleArray = (array) => {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+
+    function App() {
+      // Các state chính của ứng dụng
+      const [currentScreen, setCurrentScreen] = useState('home'); // 'home' | 'quiz' | 'result'
+      const [quizQuestions, setQuizQuestions] = useState([]); // Chứa câu hỏi đã được xáo trộn lựa chọn
+      const [currentIdx, setCurrentIdx] = useState(0);
+      const [userAnswers, setUserAnswers] = useState({}); // Lưu câu trả lời của người dùng { [questionId]: selectedOptionText }
+      const [selectedOption, setSelectedOption] = useState(null);
+      const [isAnswerLocked, setIsAnswerLocked] = useState(false);
+      const [isCorrect, setIsCorrect] = useState(null);
+      const [hasSavedProgress, setHasSavedProgress] = useState(false);
+      const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'correct' | 'incorrect'
+
+      // Kiểm tra tiến trình lưu trữ lúc khởi chạy ứng dụng
+      useEffect(() => {
+        const saved = localStorage.getItem('booster9_progress');
+        if (saved) {
+          setHasSavedProgress(true);
+        }
+      }, []);
+
+      // Khởi động bài ôn thi mới tinh
+      const startNewQuiz = () => {
+        // Chuẩn bị câu hỏi: giữ nguyên thứ tự câu hỏi gốc, nhưng xáo trộn 4 đáp án bên trong mỗi câu hỏi
+        const processed = initialQuestions.map(q => {
+          return {
+            ...q,
+            shuffledOptions: shuffleArray(q.options)
+          };
+        });
+        setQuizQuestions(processed);
+        setCurrentIdx(0);
+        setUserAnswers({});
+        setSelectedOption(null);
+        setIsAnswerLocked(false);
+        setIsCorrect(null);
+        setCurrentScreen('quiz');
+        
+        // Lưu ngay trạng thái bắt đầu vào LocalStorage
+        saveProgressToLocal(processed, 0, {});
+      };
+
+      // Tiếp tục học từ tiến trình cũ
+      const resumeQuiz = () => {
+        const saved = localStorage.getItem('booster9_progress');
+        if (saved) {
+          try {
+            const { questions, currentIndex, answers } = JSON.parse(saved);
+            setQuizQuestions(questions || []);
+            setCurrentIdx(currentIndex || 0);
+            setUserAnswers(answers || {});
+            
+            // Nếu câu hiện tại đã làm rồi (nhưng chưa bấm Câu tiếp theo khi thoát)
+            const questionId = questions[currentIndex]?.id;
+            const pastAnswer = answers[questionId];
+            if (pastAnswer) {
+              setSelectedOption(pastAnswer);
+              setIsAnswerLocked(true);
+              setIsCorrect(pastAnswer === questions[currentIndex].correctAnswer);
+            } else {
+              setSelectedOption(null);
+              setIsAnswerLocked(false);
+              setIsCorrect(null);
+            }
+            
+            setCurrentScreen('quiz');
+          } catch (e) {
+            console.error("Lỗi khôi phục tiến trình học", e);
+            startNewQuiz();
+          }
+        }
+      };
+
+      // Đồng bộ tiến độ vào LocalStorage
+      const saveProgressToLocal = (questions, currentIndex, answers) => {
+        const dataToSave = {
+          questions,
+          currentIndex,
+          answers
+        };
+        localStorage.setItem('booster9_progress', JSON.stringify(dataToSave));
+        setHasSavedProgress(true);
+      };
+
+      // Xử lý sự kiện lựa chọn đáp án
+      const handleSelectOption = (option) => {
+        if (isAnswerLocked) return;
+
+        setSelectedOption(option);
+        setIsAnswerLocked(true);
+        
+        const currentQuestion = quizQuestions[currentIdx];
+        const correct = option === currentQuestion.correctAnswer;
+        setIsCorrect(correct);
+
+        // Lưu câu trả lời của user
+        const updatedAnswers = {
+          ...userAnswers,
+          [currentQuestion.id]: option
+        };
+        setUserAnswers(updatedAnswers);
+
+        // Lưu tiến độ hiện thời vào LocalStorage
+        saveProgressToLocal(quizQuestions, currentIdx, updatedAnswers);
+      };
+
+      // Chuyển sang câu hỏi kế tiếp
+      const handleNextQuestion = () => {
+        if (currentIdx < quizQuestions.length - 1) {
+          const nextIndex = currentIdx + 1;
+          setCurrentIdx(nextIndex);
+          
+          // Reset trạng thái câu hỏi mới
+          const nextQuestionId = quizQuestions[nextIndex].id;
+          const alreadyAnswered = userAnswers[nextQuestionId];
+          
+          if (alreadyAnswered) {
+            setSelectedOption(alreadyAnswered);
+            setIsAnswerLocked(true);
+            setIsCorrect(alreadyAnswered === quizQuestions[nextIndex].correctAnswer);
+          } else {
+            setSelectedOption(null);
+            setIsAnswerLocked(false);
+            setIsCorrect(null);
+          }
+
+          // Cập nhật LocalStorage
+          saveProgressToLocal(quizQuestions, nextIndex, userAnswers);
+        }
+      };
+
+      // Bấm nút xem kết quả cuối cùng
+      const handleFinishQuiz = () => {
+        // Xóa tiến độ dở dang vì đã hoàn thành trọn vẹn bài thi
+        localStorage.removeItem('booster9_progress');
+        setHasSavedProgress(false);
+        setCurrentScreen('result');
+
+        // Bắn pháo hoa ăn mừng rực rỡ
+        triggerVictoryConfetti();
+      };
+
+      // Hàm kích hoạt pháo hoa ăn mừng kết quả xuất sắc
+      const triggerVictoryConfetti = () => {
+        const duration = 3 * 1000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+        function randomInRange(min, max) {
+          return Math.random() * (max - min) + min;
+        }
+
+        const interval = setInterval(function() {
+          const timeLeft = animationEnd - Date.now();
+
+          if (timeLeft <= 0) {
+            return clearInterval(interval);
+          }
+
+          const particleCount = 50 * (timeLeft / duration);
+          // Hai cụm pháo hoa bắn từ 2 phía trái phải
+          confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+          confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+      };
+
+      // Làm lại toàn bộ từ đầu
+      const handleRestartAll = () => {
+        localStorage.removeItem('booster9_progress');
+        setHasSavedProgress(false);
+        startNewQuiz();
+      };
+
+      // Quay trở lại trang chủ
+      const handleBackToHome = () => {
+        setCurrentScreen('home');
+      };
+
+      // Tính toán các thông số thống kê kết quả bài thi
+      const getStats = () => {
+        let correctCount = 0;
+        quizQuestions.forEach(q => {
+          if (userAnswers[q.id] === q.correctAnswer) {
+            correctCount++;
+          }
+        });
+        const scorePercentage = Math.round((correctCount / quizQuestions.length) * 100);
+        
+        let rating = "Cố gắng thêm";
+        let ratingEmoji = "💪";
+        let ratingColor = "text-rose-400";
+        let ratingDesc = "Hãy cố gắng luyện tập thêm nhiều lần để ghi nhớ sâu các cấu trúc ngữ pháp và từ vựng nhé!";
+
+        if (scorePercentage >= 90) {
+          rating = "Xuất sắc";
+          ratingEmoji = "🏆";
+          ratingColor = "text-emerald-400";
+          ratingDesc = "Tuyệt vời! Kiến thức của bạn cực kỳ xuất sắc. Bạn đã sẵn sàng tuyệt đối để chinh phục điểm 10 môn Tiếng Anh vào lớp 10 rồi!";
+        } else if (scorePercentage >= 80) {
+          rating = "Rất tốt";
+          ratingEmoji = "🌟";
+          ratingColor = "text-amber-400";
+          ratingDesc = "Rất giỏi! Phong độ vững vàng, hãy xem kỹ lại một vài câu bị lỗi để hoàn thiện điểm số tối đa nhé!";
+        } else if (scorePercentage >= 70) {
+          rating = "Tốt";
+          ratingEmoji = "👍";
+          ratingColor = "text-cyan-400";
+          ratingDesc = "Rất tốt! Bạn nắm khá vững các bài học cốt lõi, chỉ cần cẩn thận hơn ở một vài câu hỏi nâng cao nữa thôi!";
+        } else if (scorePercentage >= 50) {
+          rating = "Cần cố gắng";
+          ratingEmoji = "📚";
+          ratingColor = "text-brandGold";
+          ratingDesc = "Bạn đã đạt mức an toàn nhưng cần chăm chỉ củng cố lại các cụm phrasal verb và các câu ước nguyện nhé!";
+        }
+
+        return {
+          correct: correctCount,
+          incorrect: quizQuestions.length - correctCount,
+          percentage: scorePercentage,
+          rating,
+          ratingEmoji,
+          ratingColor,
+          ratingDesc
+        };
+      };
+
+      const stats = currentScreen === 'result' ? getStats() : null;
+
+      // Filter câu hỏi cho mục Review ở trang kết quả
+      const filteredQuestions = quizQuestions.filter(q => {
+        const isUserCorrect = userAnswers[q.id] === q.correctAnswer;
+        if (reviewFilter === 'correct') return isUserCorrect;
+        if (reviewFilter === 'incorrect') return !isUserCorrect;
+        return true;
+      });
+
+      return (
+        <div className="min-h-screen flex flex-col justify-between selection:bg-brandPink selection:text-white transition-colors duration-300">
+          
+          {/* HEADER CHUNG */}
+          <header className="border-b border-slate-800 bg-[#0F172A]/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3.5">
+            <div className="max-w-6xl mx-auto flex items-center justify-between">
+              <div className="flex items-center gap-3 cursor-pointer" onClick={handleBackToHome}>
+                <div className="bg-gradient-to-tr from-pink-500 to-amber-500 p-2.5 rounded-xl shadow-lg shadow-pink-500/20">
+                  <span className="font-baloo text-xl font-bold text-white tracking-wide leading-none">E9</span>
+                </div>
+                <div>
+                  <h1 className="font-baloo text-xl md:text-2xl font-bold bg-gradient-to-r from-white via-slate-200 to-pink-400 bg-clip-text text-transparent leading-tight">
+                    ENGLISH BOOSTER 9
+                  </h1>
+                  <p className="text-xs text-slate-400 font-semibold tracking-wider uppercase">Luyện thi vào lớp 10</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {currentScreen === 'quiz' && (
+                  <button 
+                    onClick={handleBackToHome}
+                    className="flex items-center gap-2 text-sm bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-slate-200 font-semibold transition-all border border-slate-700 hover:border-slate-600"
+                  >
+                    <span>Trang chủ</span>
+                  </button>
+                )}
+                <div className="hidden sm:flex items-center gap-2 text-xs bg-slate-900/60 border border-slate-800 rounded-full py-1.5 px-3">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="text-slate-400 font-medium">Bản cập nhật Kỳ thi 2026</span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* MAIN CONTENT CONTAINER */}
+          <main className="flex-grow flex items-center justify-center p-4">
+            
+            {/* SCREEN 1: TRANG CHỦ (HOME) */}
+            {currentScreen === 'home' && (
+              <div className="max-w-4xl w-full py-8 md:py-12 animate-fadeIn">
+                
+                {/* Hero Section */}
+                <div className="text-center mb-10 relative">
+                  <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl -z-10"></div>
+                  <div className="absolute -top-12 left-1/3 -translate-x-1/2 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl -z-10"></div>
+
+                  <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500/15 to-amber-500/15 border border-pink-500/30 text-pink-400 text-xs font-bold uppercase tracking-widest mb-4">
+                    ⚡ Bứt phá điểm số cùng chuyên gia EdTech
+                  </span>
+                  
+                  <h2 className="font-baloo text-4xl md:text-6xl font-extrabold tracking-tight mb-4">
+                    ENGLISH EXAM <span className="bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-400 bg-clip-text text-transparent">BOOSTER 9</span>
+                  </h2>
+                  
+                  <p className="text-lg md:text-xl text-slate-300 font-medium max-w-2xl mx-auto mb-3">
+                    60 CÂU HỎI ÔN THI TRỌNG TÂM VÀO LỚP 10
+                  </p>
+                  
+                  <div className="flex flex-wrap justify-center gap-2 max-w-xl mx-auto text-xs text-slate-300 font-bold">
+                    <span className="bg-slate-800 border border-slate-700 rounded-full px-3 py-1">📚 Từ vựng (Vocabulary)</span>
+                    <span className="bg-slate-800 border border-slate-700 rounded-full px-3 py-1">🧩 Cụm động từ (Phrasal Verbs)</span>
+                    <span className="bg-slate-800 border border-slate-700 rounded-full px-3 py-1">📖 Ngữ pháp cốt lõi</span>
+                    <span className="bg-slate-800 border border-slate-700 rounded-full px-3 py-1">💬 Giao tiếp đô thị</span>
+                  </div>
+                </div>
+
+                {/* Hộp Action Buttons chính */}
+                <div className="bg-slate-900/60 border border-slate-800 backdrop-blur-md rounded-2xl p-6 md:p-8 shadow-2xl max-w-xl mx-auto mb-12 text-center relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-400"></div>
+                  
+                  <p className="text-slate-400 text-sm mb-6 leading-relaxed font-medium">
+                    Ngân hàng câu hỏi trắc nghiệm được biên soạn chuẩn hóa theo khung chương trình Tiếng Anh lớp 9, bám sát cấu trúc đề thi tuyển sinh vào 10 thực tế.
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button
+                      onClick={startNewQuiz}
+                      className="w-full sm:w-auto flex items-center justify-center gap-2 font-baloo text-xl font-bold text-brandDark bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 px-8 py-4 rounded-xl shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all duration-150"
+                    >
+                      🚀 BẮT ĐẦU HỌC NGAY
+                    </button>
+
+                    {hasSavedProgress && (
+                      <button
+                        onClick={resumeQuiz}
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 font-baloo text-xl font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 px-8 py-4 rounded-xl shadow-md active:scale-[0.98] transition-all duration-150"
+                      >
+                        🔄 TIẾP TỤC ÔN TẬP
+                      </button>
+                    )}
+                  </div>
+                  
+                  {hasSavedProgress && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-xs text-amber-400 font-semibold bg-amber-500/10 border border-amber-500/20 rounded-lg py-2 px-3">
+                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                      <span>Hệ thống phát hiện tiến trình học trước đó của bạn vẫn được lưu giữ!</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Thống kê tính năng Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                  <div className="bg-slate-900/40 border border-slate-800/80 p-5 rounded-2xl text-center hover:border-slate-700 transition-all">
+                    <span className="block text-3xl font-extrabold text-amber-400 font-title mb-1">60</span>
+                    <span className="text-sm font-bold text-slate-200">Câu Hỏi Trọng Tâm</span>
+                    <span className="block text-xs text-slate-500 mt-1">Từ đề kiểm tra chuẩn</span>
+                  </div>
+                  <div className="bg-slate-900/40 border border-slate-800/80 p-5 rounded-2xl text-center hover:border-slate-700 transition-all">
+                    <span className="block text-3xl font-extrabold text-pink-500 font-title mb-1">2</span>
+                    <span className="text-sm font-bold text-slate-200">Mức Độ Kiến Thức</span>
+                    <span className="block text-xs text-slate-500 mt-1">Cơ bản & Nâng cao</span>
+                  </div>
+                  <div className="bg-slate-900/40 border border-slate-800/80 p-5 rounded-2xl text-center hover:border-slate-700 transition-all">
+                    <span className="block text-3xl font-extrabold text-sky-400 font-title mb-1">5+</span>
+                    <span className="text-sm font-bold text-slate-200">Chủ Điểm Lớn</span>
+                    <span className="block text-xs text-slate-500 mt-1">Giao tiếp, Ngữ pháp, Từ vựng</span>
+                  </div>
+                  <div className="bg-slate-900/40 border border-slate-800/80 p-5 rounded-2xl text-center hover:border-slate-700 transition-all">
+                    <span className="block text-3xl font-extrabold text-emerald-400 font-title mb-1">100%</span>
+                    <span className="text-sm font-bold text-slate-200">Miễn Phí</span>
+                    <span className="block text-xs text-slate-500 mt-1">Học trực tiếp, không tài khoản</span>
+                  </div>
+                </div>
+
+                {/* Thẻ Giới Thiệu Chủ Đề */}
+                <div className="border-t border-slate-800 pt-8">
+                  <h3 className="font-baloo text-xl md:text-2xl font-bold text-center text-slate-200 mb-6">
+                    🎯 CÁC CHỦ ĐIỂM KIẾN THỨC SẼ CÓ TRONG BÀI THI
+                  </h3>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">📖</span>
+                      <span className="text-sm font-bold text-emerald-300">Từ vựng thiết thực</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-pink-500/10 to-pink-500/5 border border-pink-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">🧩</span>
+                      <span className="text-sm font-bold text-pink-300">Cụm động từ (Phrasal Verbs)</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-amber-500/10 to-amber-500/5 border border-amber-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">📚</span>
+                      <span className="text-sm font-bold text-amber-300">Ngữ pháp nâng cao</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-indigo-500/10 to-indigo-500/5 border border-indigo-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">💬</span>
+                      <span className="text-sm font-bold text-indigo-300">Giao tiếp tình huống</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-sky-500/10 to-sky-500/5 border border-sky-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">🌍</span>
+                      <span className="text-sm font-bold text-sky-300">Du lịch (Tourism)</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-rose-500/10 to-rose-500/5 border border-rose-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">🌱</span>
+                      <span className="text-sm font-bold text-rose-300">Môi trường sống (Environment)</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-gradient-to-r from-cyan-500/10 to-cyan-500/5 border border-cyan-500/20 rounded-xl px-4 py-2.5 hover:scale-105 transition-all">
+                      <span className="text-lg">🏙️</span>
+                      <span className="text-sm font-bold text-cyan-300">Cuộc sống đô thị</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* SCREEN 2: TRANG LÀM BÀI TRẮC NGHIỆM (QUIZ) */}
+            {currentScreen === 'quiz' && quizQuestions.length > 0 && (
+              <div className="max-w-3xl w-full py-4 animate-fadeIn">
+                
+                {/* Thanh tiến độ và số câu */}
+                <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 mb-6 shadow-md">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Tiến trình làm bài</span>
+                    <span className="text-sm font-bold text-amber-400">
+                      Câu hỏi {currentIdx + 1} / {quizQuestions.length}
+                    </span>
+                  </div>
+                  
+                  {/* Thanh Progress bar */}
+                  <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div 
+                      className="bg-gradient-to-r from-amber-400 to-pink-500 h-full rounded-full transition-all duration-300 ease-out"
+                      style={{ width: `${((currentIdx + 1) / quizQuestions.length) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+
+                {/* Question Card */}
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl relative overflow-hidden mb-6">
+                  {/* Glow mờ trang trí */}
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-pink-500/5 rounded-full blur-2xl pointer-events-none"></div>
+
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700">
+                      📍 {quizQuestions[currentIdx].topic}
+                    </span>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                      quizQuestions[currentIdx].level === 'Nâng cao' 
+                        ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' 
+                        : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                    }`}>
+                      {quizQuestions[currentIdx].level}
+                    </span>
+                  </div>
+
+                  {/* Nội dung câu hỏi lớn */}
+                  <h3 className="text-xl md:text-2xl font-semibold text-white leading-relaxed mb-8 select-text">
+                    {quizQuestions[currentIdx].question}
+                  </h3>
+
+                  {/* Danh sách 4 Đáp án */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {quizQuestions[currentIdx].shuffledOptions.map((option, index) => {
+                      const prefix = String.fromCharCode(65 + index); // A, B, C, D
+                      const isSelected = selectedOption === option;
+                      const isCorrectAnswer = option === quizQuestions[currentIdx].correctAnswer;
+                      
+                      let optionClass = "bg-slate-800/60 border-slate-700 text-slate-100 hover:bg-slate-800 hover:border-slate-500";
+                      let prefixClass = "bg-slate-700 text-slate-300";
+
+                      if (isAnswerLocked) {
+                        if (isCorrectAnswer) {
+                          // Nếu là đáp án đúng -> Luôn tô xanh lá
+                          optionClass = "bg-emerald-500/15 border-emerald-500 text-emerald-300 animate-pop";
+                          prefixClass = "bg-emerald-500 text-white shadow-md shadow-emerald-500/20";
+                        } else if (isSelected) {
+                          // Nếu user chọn sai -> Tô đỏ câu đã chọn
+                          optionClass = "bg-rose-500/15 border-rose-500 text-rose-300 animate-shake";
+                          prefixClass = "bg-rose-500 text-white shadow-md shadow-rose-500/20";
+                        } else {
+                          // Các câu khác nhạt đi
+                          optionClass = "bg-slate-900/30 border-slate-800/80 text-slate-500 opacity-60 cursor-not-allowed";
+                          prefixClass = "bg-slate-800 text-slate-600";
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={index}
+                          onClick={() => handleSelectOption(option)}
+                          disabled={isAnswerLocked}
+                          className={`flex items-center gap-4 text-left p-4 rounded-xl border font-semibold text-base transition-all ${optionClass}`}
+                        >
+                          <span className={`w-8 h-8 flex-shrink-0 rounded-lg flex items-center justify-center font-baloo text-lg font-bold transition-all ${prefixClass}`}>
+                            {prefix}
+                          </span>
+                          <span className="flex-grow select-none">{option}</span>
+                          
+                          {isAnswerLocked && isCorrectAnswer && (
+                            <span className="text-emerald-500 ml-2">✅</span>
+                          )}
+                          {isAnswerLocked && isSelected && !isCorrectAnswer && (
+                            <span className="text-rose-500 ml-2">❌</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Khối Giải thích & Phản hồi (Chỉ hiện khi đã chọn đáp án) */}
+                {isAnswerLocked && (
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg mb-6 animate-fadeIn relative overflow-hidden">
+                    
+                    <div className="flex items-center gap-2.5 mb-3">
+                      {isCorrect ? (
+                        <div className="flex items-center gap-2 text-emerald-400 font-bold font-title text-lg">
+                          <span>✅ CHÍNH XÁC!</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 text-rose-400 font-bold font-title text-lg">
+                          <span>❌ CHƯA CHÍNH XÁC!</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-slate-950/60 border border-slate-800/60 rounded-xl p-4 text-sm leading-relaxed text-slate-300 mb-2">
+                      <div className="flex items-center gap-1.5 text-amber-400 font-bold mb-1.5">
+                        <span>💡 Giải thích chi tiết</span>
+                      </div>
+                      <p>{quizQuestions[currentIdx].explanation}</p>
+                    </div>
+
+                    <p className="text-xs text-slate-500 text-right mt-1">
+                      Đáp án đúng: <strong className="text-emerald-400">{quizQuestions[currentIdx].correctAnswer}</strong>
+                    </p>
+                  </div>
+                )}
+
+                {/* Khối Điều hướng ở cuối */}
+                <div className="flex items-center justify-between">
+                  <div className="text-xs text-slate-400 font-medium">
+                    Hãy suy nghĩ thật kỹ trước khi lựa chọn!
+                  </div>
+
+                  {isAnswerLocked && (
+                    currentIdx < quizQuestions.length - 1 ? (
+                      <button
+                        onClick={handleNextQuestion}
+                        className="flex items-center gap-2 font-baloo text-lg font-bold text-brandDark bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 px-6 py-3 rounded-xl shadow-lg shadow-amber-500/10 active:scale-[0.98] transition-all"
+                      >
+                        Câu tiếp theo ➡
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleFinishQuiz}
+                        className="flex items-center gap-2 font-baloo text-lg font-bold text-white bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 px-6 py-3 rounded-xl shadow-lg shadow-pink-500/20 active:scale-[0.98] transition-all"
+                      >
+                        🏁 Xem kết quả
+                      </button>
+                    )
+                  )}
+                </div>
+
+              </div>
+            )}
+
+            {/* SCREEN 3: TRANG KẾT QUẢ TỔNG HỢP (RESULT) */}
+            {currentScreen === 'result' && stats && (
+              <div className="max-w-4xl w-full py-6 animate-fadeIn">
+                
+                {/* Hero báo điểm số */}
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl text-center mb-8 relative overflow-hidden">
+                  
+                  {/* Decorative background flare */}
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                  <span className="text-4xl md:text-5xl mb-2 block">{stats.ratingEmoji}</span>
+                  <h3 className={`font-baloo text-3xl md:text-4xl font-extrabold ${stats.ratingColor} mb-2`}>
+                    Xếp loại: {stats.rating}
+                  </h3>
+                  <p className="text-slate-300 text-sm max-w-lg mx-auto mb-8 font-medium">
+                    {stats.ratingDesc}
+                  </p>
+
+                  <div className="flex flex-col md:flex-row items-center justify-center gap-8 mb-8">
+                    
+                    {/* SVG Donut Chart cho điểm số */}
+                    <div className="relative w-40 h-40 flex items-center justify-center">
+                      <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                        {/* Vòng tròn nền */}
+                        <circle 
+                          cx="50" 
+                          cy="50" 
+                          r="40" 
+                          stroke="#1e293b" 
+                          strokeWidth="8" 
+                          fill="transparent" 
+                        />
+                        {/* Vòng tròn tiến trình */}
+                        <circle 
+                          cx="50" 
+                          cy="50" 
+                          r="40" 
+                          stroke={stats.percentage >= 70 ? "#22C55E" : stats.percentage >= 50 ? "#F59E0B" : "#EF4444"} 
+                          strokeWidth="8" 
+                          fill="transparent" 
+                          strokeDasharray="251.2"
+                          strokeDashoffset={251.2 - (251.2 * stats.percentage) / 100}
+                          strokeLinecap="round"
+                          className="transition-all duration-1000 ease-out"
+                        />
+                      </svg>
+                      {/* Text nằm giữa hình tròn */}
+                      <div className="absolute flex flex-col items-center">
+                        <span className="font-baloo text-4xl font-bold text-white tracking-tight">{stats.percentage}%</span>
+                        <span className="text-xs text-slate-400 font-bold uppercase tracking-widest">Độ chính xác</span>
+                      </div>
+                    </div>
+
+                    {/* Khối thống kê chi tiết */}
+                    <div className="grid grid-cols-2 gap-4 w-full md:w-auto md:min-w-[260px]">
+                      <div className="bg-slate-950/50 border border-slate-800/80 p-4 rounded-xl text-center">
+                        <span className="block text-2xl font-bold text-emerald-400 font-title">{stats.correct}</span>
+                        <span className="text-xs font-bold text-slate-400">Câu Đúng</span>
+                      </div>
+                      <div className="bg-slate-950/50 border border-slate-800/80 p-4 rounded-xl text-center">
+                        <span className="block text-2xl font-bold text-rose-400 font-title">{stats.incorrect}</span>
+                        <span className="text-xs font-bold text-slate-400">Câu Sai</span>
+                      </div>
+                      <div className="col-span-2 bg-slate-950/50 border border-slate-800/80 p-3 rounded-xl text-center">
+                        <span className="text-xs text-slate-400 font-bold">Tổng số câu thi: </span>
+                        <span className="text-slate-200 font-bold">{quizQuestions.length} câu</span>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  {/* Nút bấm tác vụ chính */}
+                  <div className="flex flex-wrap gap-4 justify-center">
+                    <button
+                      onClick={handleRestartAll}
+                      className="flex items-center gap-2 font-baloo text-lg font-bold text-brandDark bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 px-6 py-3 rounded-xl shadow-lg shadow-amber-500/10 active:scale-[0.98] transition-all"
+                    >
+                      🔄 Làm lại từ đầu
+                    </button>
+                    <button
+                      onClick={handleBackToHome}
+                      className="flex items-center gap-2 font-baloo text-lg font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 px-6 py-3 rounded-xl active:scale-[0.98] transition-all"
+                    >
+                      🏠 Quay về trang chủ
+                    </button>
+                  </div>
+
+                </div>
+
+                {/* PHÂN TÍCH CHI TIẾT TỪNG CÂU HỎI (REVIEW) */}
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                  <div className="flex flex-col sm:flex-row items-center justify-between border-b border-slate-800 pb-5 mb-6 gap-4">
+                    <div>
+                      <h4 className="font-baloo text-xl md:text-2xl font-bold text-white">
+                        🔍 Xem lại bài thi của bạn
+                      </h4>
+                      <p className="text-xs text-slate-400 font-medium">Bấm vào câu hỏi để học hỏi thêm các phần giải thích chi tiết nhé!</p>
+                    </div>
+
+                    {/* Bộ lọc lựa chọn câu hỏi */}
+                    <div className="flex bg-slate-950 rounded-xl p-1 border border-slate-800 text-xs font-bold self-start sm:self-auto">
+                      <button
+                        onClick={() => setReviewFilter('all')}
+                        className={`px-3.5 py-2 rounded-lg transition-all ${reviewFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                      >
+                        Tất cả ({quizQuestions.length})
+                      </button>
+                      <button
+                        onClick={() => setReviewFilter('correct')}
+                        className={`px-3.5 py-2 rounded-lg transition-all ${reviewFilter === 'correct' ? 'bg-emerald-500/15 text-emerald-400' : 'text-slate-400 hover:text-white'}`}
+                      >
+                        Đúng ({stats.correct})
+                      </button>
+                      <button
+                        onClick={() => setReviewFilter('incorrect')}
+                        className={`px-3.5 py-2 rounded-lg transition-all ${reviewFilter === 'incorrect' ? 'bg-rose-500/15 text-rose-400' : 'text-slate-400 hover:text-white'}`}
+                      >
+                        Sai ({stats.incorrect})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Danh sách câu hỏi sau khi lọc */}
+                  {filteredQuestions.length === 0 ? (
+                    <div className="text-center py-12 text-slate-500 bg-slate-950/30 rounded-2xl border border-slate-800 border-dashed">
+                      <span className="text-2xl mb-2 block">📭</span>
+                      Không có câu hỏi nào khớp với bộ lọc đã chọn.
+                    </div>
+                  ) : (
+                    <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                      {filteredQuestions.map((q, idx) => {
+                        const isUserCorrect = userAnswers[q.id] === q.correctAnswer;
+                        const userSelection = userAnswers[q.id];
+
+                        return (
+                          <div 
+                            key={q.id}
+                            className={`border rounded-2xl p-5 bg-slate-950/40 relative overflow-hidden transition-all hover:bg-slate-950/60 ${
+                              isUserCorrect 
+                                ? 'border-emerald-500/20 hover:border-emerald-500/40' 
+                                : 'border-rose-500/20 hover:border-rose-500/40'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-4 mb-3">
+                              <div className="flex items-center gap-2">
+                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${
+                                  isUserCorrect 
+                                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
+                                    : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                                }`}>
+                                  Câu {q.id}
+                                </span>
+                                <span className="text-xs text-slate-400 font-bold bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md">
+                                  📍 {q.topic}
+                                </span>
+                              </div>
+                              <span className={`text-xs font-bold uppercase tracking-wider ${isUserCorrect ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                {isUserCorrect ? '✓ Đúng' : '✗ Sai'}
+                              </span>
+                            </div>
+
+                            <p className="text-slate-100 font-semibold mb-4 text-base leading-relaxed">
+                              {q.question}
+                            </p>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4 text-sm font-semibold">
+                              <div className={`p-3 rounded-xl flex items-center justify-between border ${
+                                userSelection === q.correctAnswer
+                                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                                  : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                              }`}>
+                                <span>Bạn chọn: {userSelection || <span className="italic text-slate-500">Chưa trả lời</span>}</span>
+                                {isUserCorrect ? <span>✅</span> : <span>❌</span>}
+                              </div>
+                              
+                              {!isUserCorrect && (
+                                <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-xl flex items-center justify-between">
+                                  <span>Đáp án đúng: {q.correctAnswer}</span>
+                                  <span>✅</span>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Khối giải thích trong Review */}
+                            <div className="bg-slate-900/80 border border-slate-800/80 rounded-xl p-3.5 text-xs text-slate-300 leading-relaxed">
+                              <div className="flex items-center gap-1.5 text-amber-400 font-bold mb-1">
+                                <span>💡 Hướng dẫn đáp án</span>
+                              </div>
+                              <p>{q.explanation}</p>
+                            </div>
+
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                </div>
+
+              </div>
+            )}
+
+          </main>
+
+          {/* FOOTER */}
+          <footer className="border-t border-slate-800 py-6 text-center text-xs text-slate-500 bg-slate-950/40">
+            <div className="max-w-6xl mx-auto px-4 space-y-2">
+              <p className="font-semibold text-slate-400">
+                🚀 Hệ thống hỗ trợ ôn tập Tiếng Anh 9 vào 10 phiên bản chất lượng cao 🚀
+              </p>
+              <p>
+                Được thiết kế tỉ mỉ bởi Senior Frontend Developer & Chuyên gia Edtech 2026.
+              </p>
+              <p className="text-[10px] text-slate-600">
+                Các câu hỏi trích từ cuốn tài liệu ôn thi chính thức. Toàn bộ bản quyền tài liệu thuộc về tác giả nguyên bản.
+              </p>
+            </div>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Khởi chạy ứng dụng React
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+  </script>
+</body>
+</html>
